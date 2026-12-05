@@ -8,21 +8,22 @@
 <style>
   /* layout: two full-screen panels (level map, board) with a sticky garage-sign header on the game panel */
   :root {
-    --asphalt: #202227;
-    --asphalt-deep: #16171b;
-    --line: #3d4049;
-    --line-faint: #2c2f36;
+    --asphalt: #4a4e56;
+    --asphalt-light: #5b606a;
+    --asphalt-deep: #2b2d33;
+    --line: #6b707b;
+    --line-faint: rgba(255,255,255,0.14);
     --paint: #f4c430;
     --paint-dim: #8a7128;
-    --concrete: #4c4f58;
+    --concrete: #6e7380;
     --text: #eceef2;
-    --muted: #8c90a0;
+    --muted: #a7acb8;
     --accent: #ff5a4e;
     --go: #37c86f;
     --star-on: #ffd34d;
     --star-off: #3a3d46;
-    --card: #2a2d34;
-    --card-locked: #222429;
+    --card: #35383f;
+    --card-locked: #2a2d33;
     font-family: 'Rubik', -apple-system, sans-serif;
     color-scheme: dark;
   }
@@ -30,7 +31,9 @@
   html, body {
     margin: 0;
     height: 100%;
-    background: var(--asphalt-deep);
+    background:
+      radial-gradient(ellipse 120% 60% at 50% -10%, rgba(255,255,255,0.05), transparent 60%),
+      var(--asphalt-deep);
     color: var(--text);
     overflow: hidden;
     touch-action: none;
@@ -241,19 +244,25 @@
   #board {
     position: relative;
     background:
-      repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.012) 2px, rgba(255,255,255,0.012) 4px),
-      var(--asphalt);
+      radial-gradient(ellipse 60% 40% at 30% 15%, rgba(255,255,255,0.05), transparent 60%),
+      repeating-linear-gradient(90deg, rgba(0,0,0,0.05) 0, rgba(0,0,0,0.05) 1px, transparent 1px, transparent 26px),
+      repeating-linear-gradient(0deg, rgba(0,0,0,0.05) 0, rgba(0,0,0,0.05) 1px, transparent 1px, transparent 26px),
+      linear-gradient(170deg, var(--asphalt-light), var(--asphalt) 55%, #3f434b 100%);
     border-radius: 6px;
-    box-shadow: 0 10px 26px rgba(0,0,0,0.5), inset 0 0 0 1px #35373f;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.55), inset 0 0 0 1px #2c2e33, inset 0 2px 10px rgba(0,0,0,0.25);
   }
   .stall-line {
     position: absolute;
     background: var(--line-faint);
   }
+  .stall-corner {
+    position: absolute;
+    border: 2px solid rgba(244,196,48,0.4);
+  }
   .wall {
     position: absolute;
-    background: var(--concrete);
-    box-shadow: inset 0 -2px 0 rgba(255,255,255,0.06), inset 0 2px 0 rgba(0,0,0,0.3);
+    background: linear-gradient(180deg, #82889450, transparent 40%), var(--concrete);
+    box-shadow: inset 0 -2px 0 rgba(255,255,255,0.12), inset 0 2px 0 rgba(0,0,0,0.35);
   }
   .exit-chevron {
     position: absolute;
@@ -272,21 +281,87 @@
 
   .vehicle {
     position: absolute;
-    border-radius: 9px;
-    box-shadow: 0 3px 7px rgba(0,0,0,0.4), inset 0 0 0 1px rgba(255,255,255,0.1);
     cursor: grab;
     user-select: none;
-    transition: box-shadow 0.15s ease;
   }
-  .vehicle.dragging { cursor: grabbing; box-shadow: 0 9px 18px rgba(0,0,0,0.55), inset 0 0 0 1px rgba(255,255,255,0.22); z-index: 50; }
-  .vehicle.target { background: linear-gradient(180deg, #ff6b5e, var(--accent)); box-shadow: 0 0 0 2px rgba(255,90,78,0.3), 0 3px 10px rgba(255,90,78,0.35); }
-  .vehicle .glass { position: absolute; border-radius: 4px; background: rgba(255,255,255,0.14); }
-  .vehicle .wheel { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #111216; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); }
-  .vehicle.hint-glow { animation: hint-pulse 0.55s ease-in-out 4; z-index: 40; }
+  .vehicle.dragging { cursor: grabbing; z-index: 50; }
+  .vehicle.dragging .car-body { box-shadow: 0 10px 20px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(255,255,255,0.3); }
+  .vehicle.hint-glow { z-index: 40; }
+  .vehicle.hint-glow .car-body { animation: hint-pulse 0.55s ease-in-out 4; }
   @keyframes hint-pulse {
-    0%, 100% { box-shadow: 0 3px 7px rgba(0,0,0,0.4), inset 0 0 0 1px rgba(255,255,255,0.1), 0 0 0 0 rgba(244,196,48,0.7); }
-    50% { box-shadow: 0 3px 7px rgba(0,0,0,0.4), inset 0 0 0 1px rgba(255,255,255,0.1), 0 0 0 7px rgba(244,196,48,0); }
+    0%, 100% { box-shadow: 0 3px 6px rgba(0,0,0,0.4), inset 0 0 0 1px rgba(255,255,255,0.18), 0 0 0 0 rgba(244,196,48,0.7); }
+    50% { box-shadow: 0 3px 6px rgba(0,0,0,0.4), inset 0 0 0 1px rgba(255,255,255,0.18), 0 0 0 7px rgba(244,196,48,0); }
   }
+
+  /* ---------- car visual: a top-down car, drawn "nose up" then rotated for horizontal vehicles ---------- */
+  .car {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .vehicle.h .car { transform: translate(-50%, -50%) rotate(90deg); }
+  .car-shadow {
+    position: absolute;
+    left: 6%; right: 6%; top: 6%; bottom: 2%;
+    background: rgba(0,0,0,0.35);
+    border-radius: 40% 40% 24% 24% / 18% 18% 10% 10%;
+    filter: blur(2px);
+    transform: translateY(6%);
+  }
+  .car-body {
+    position: absolute;
+    left: 10%; right: 10%; top: 3%; bottom: 3%;
+    background: var(--car-color);
+    border-radius: 42% 42% 20% 20% / 20% 20% 9% 9%;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.4), inset 0 0 0 1px rgba(255,255,255,0.18), inset 0 10px 14px rgba(255,255,255,0.12);
+  }
+  .vehicle.target .car-body {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--car-color) 80%, white), var(--car-color));
+    box-shadow: 0 3px 6px rgba(0,0,0,0.4), inset 0 0 0 1px rgba(255,255,255,0.25), 0 0 14px rgba(255,90,78,0.45);
+  }
+  .car-roof {
+    position: absolute;
+    left: 16%; right: 16%; top: 24%; bottom: 24%;
+    background: rgba(20,22,26,0.32);
+    border-radius: 30% 30% 20% 20% / 22% 22% 14% 14%;
+    box-shadow: inset 0 1px 2px rgba(255,255,255,0.25);
+  }
+  .car-mirror {
+    position: absolute;
+    width: 9%; height: 4%;
+    top: 27%;
+    background: rgba(20,22,26,0.5);
+    border-radius: 2px;
+  }
+  .car-mirror.l { left: 4%; }
+  .car-mirror.r { right: 4%; }
+  .car-light {
+    position: absolute;
+    width: 16%; height: 4.5%;
+    border-radius: 2px;
+  }
+  .car-light.head { top: 5%; background: #fff3c2; box-shadow: 0 0 4px rgba(255,243,194,0.6); }
+  .car-light.head.l { left: 14%; }
+  .car-light.head.r { right: 14%; }
+  .car-light.tail { bottom: 5%; background: var(--accent); }
+  .car-light.tail.l { left: 14%; }
+  .car-light.tail.r { right: 14%; }
+  .car-stripe {
+    position: absolute;
+    left: 47%; width: 6%; top: 10%; bottom: 10%;
+    background: rgba(255,255,255,0.22);
+    border-radius: 3px;
+  }
+  .vehicle.target .car-stripe { display: none; }
+  .car-roof-light {
+    display: none;
+    position: absolute;
+    left: 38%; right: 38%; top: 30%; height: 7%;
+    background: #ffe27a;
+    border-radius: 2px;
+    box-shadow: 0 0 6px rgba(255,226,122,0.8);
+  }
+  .vehicle.target .car-roof-light { display: block; }
 
   #win-overlay {
     position: absolute;
@@ -438,6 +513,58 @@
     font-weight: 600;
   }
 
+  /* ---------- help / onboarding ---------- */
+  #help-btn {
+    position: absolute;
+    top: max(14px, env(safe-area-inset-top, 0px));
+    left: max(16px, env(safe-area-inset-left, 0px));
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--card);
+    color: var(--text);
+    border: none;
+    font-size: 15px;
+    font-weight: 700;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  #intro-modal .modal-card { max-width: 340px; text-align: center; }
+  #intro-modal .intro-badge {
+    width: 54px; height: 54px;
+    border-radius: 14px;
+    background: var(--paint);
+    color: #2a2200;
+    font-family: 'Heebo', sans-serif;
+    font-weight: 800;
+    font-size: 30px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: inset 0 0 0 2px rgba(0,0,0,0.15);
+  }
+  #intro-modal h2 { font-size: 20px; }
+  .intro-steps { display: flex; flex-direction: column; gap: 12px; width: 100%; text-align: right; }
+  .intro-step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--asphalt-deep);
+    border-radius: 12px;
+    padding: 10px 12px;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .intro-step .icon { font-size: 22px; flex-shrink: 0; width: 28px; text-align: center; }
+  .intro-step .txt { font-size: 13px; line-height: 1.5; color: var(--text); }
+  .intro-step .txt b { color: var(--star-on); }
+  #intro-start-btn {
+    background: var(--go);
+    color: #06210f;
+    border: none;
+    border-radius: 22px;
+    padding: 12px 32px;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: 'Rubik', sans-serif;
+    margin-top: 2px;
+  }
+
   #toast {
     position: fixed;
     left: 50%;
@@ -461,6 +588,7 @@
 </head>
 <body>
 <div id="app" dir="rtl" lang="he">
+  <button id="help-btn" aria-label="איך משחקים">?</button>
   <div class="brand">
     <div class="p-badge">P</div>
     <h1>חניון לילה</h1>
@@ -523,6 +651,20 @@
   </div>
 
   <div id="toast"></div>
+
+  <div id="intro-modal" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <div class="intro-badge">P</div>
+      <h2>ברוכים הבאים לחניון לילה!</h2>
+      <div class="intro-steps">
+        <div class="intro-step"><div class="icon">🚗↔️</div><div class="txt">גררו כל רכב <b>רק בקו הישר שלו</b> — אופקי או אנכי, עד שהוא נתקל במכונית אחרת או בקיר.</div></div>
+        <div class="intro-step"><div class="icon">🏁</div><div class="txt">המטרה: לפנות דרך <b>למכונית האדומה</b> שלכם ולהוציא אותה מהחניון דרך היציאה המוארת.</div></div>
+        <div class="intro-step"><div class="icon">⭐🪙</div><div class="txt">פחות מהלכים = <b>יותר כוכבים ומטבעות</b>. אספו מטבעות לרמזים חכמים ולגלגל המזל היומי.</div></div>
+        <div class="intro-step"><div class="icon">📏</div><div class="txt">החניון <b>גדל</b> ככל שמתקדמים בשלבים — תתכוננו לפאזלים גדולים יותר!</div></div>
+      </div>
+      <button id="intro-start-btn">בואו נשחק! 🚦</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -562,6 +704,10 @@
   const hintBtn = document.getElementById('hint-btn');
   const hintCostEl = document.getElementById('hint-cost');
   const toastEl = document.getElementById('toast');
+  const helpBtn = document.getElementById('help-btn');
+  const introModal = document.getElementById('intro-modal');
+  const introStartBtn = document.getElementById('intro-start-btn');
+  const INTRO_SEEN_KEY = 'parking-night-intro-seen-v1';
 
   let LEVELS = [];
   let progress = { stars: {}, unlocked: 1, coins: 60, lastSpinAt: 0 };
@@ -766,39 +912,42 @@
     };
   }
 
+  function carHTML() {
+    return `
+      <div class="car-shadow"></div>
+      <div class="car-body">
+        <div class="car-roof"></div>
+        <div class="car-roof-light"></div>
+        <div class="car-stripe"></div>
+        <div class="car-mirror l"></div>
+        <div class="car-mirror r"></div>
+        <div class="car-light head l"></div>
+        <div class="car-light head r"></div>
+        <div class="car-light tail l"></div>
+        <div class="car-light tail r"></div>
+      </div>`;
+  }
+
   function render() {
     board.querySelectorAll('.vehicle').forEach(el => el.remove());
     vehicles.forEach(v => {
       const el = document.createElement('div');
-      el.className = 'vehicle' + (v.target ? ' target' : '');
+      el.className = 'vehicle ' + (v.orientation === 'h' ? 'h' : 'v') + (v.target ? ' target' : '');
       el.dataset.id = v.id;
-      if (!v.target) el.style.background = v.color;
       const { left, top, width, height } = pxFor(v);
       el.style.left = left + 'px';
       el.style.top = top + 'px';
       el.style.width = width + 'px';
       el.style.height = height + 'px';
 
-      const glass = document.createElement('div');
-      if (v.orientation === 'h') {
-        glass.style.cssText = `left:${width*0.32}px;top:${height*0.22}px;width:${width*0.4}px;height:${height*0.56}px`;
-      } else {
-        glass.style.cssText = `left:${width*0.22}px;top:${height*0.32}px;width:${width*0.56}px;height:${height*0.4}px`;
-      }
-      glass.className = 'glass';
-      el.appendChild(glass);
-
-      const wheelInset = 4;
-      const wheelPositions = v.orientation === 'h'
-        ? [[wheelInset, -2], [width - wheelInset - 6, -2], [wheelInset, height - 4], [width - wheelInset - 6, height - 4]]
-        : [[-2, wheelInset], [-2, height - wheelInset - 6], [width - 4, wheelInset], [width - 4, height - wheelInset - 6]];
-      wheelPositions.forEach(([wx, wy]) => {
-        const w = document.createElement('div');
-        w.className = 'wheel';
-        w.style.left = wx + 'px';
-        w.style.top = wy + 'px';
-        el.appendChild(w);
-      });
+      const car = document.createElement('div');
+      car.className = 'car';
+      // always sized as the "vertical / nose-up" box; rotated 90deg for horizontal vehicles (see .vehicle.h .car)
+      car.style.width = CELL + 'px';
+      car.style.height = (v.length * CELL) + 'px';
+      car.style.setProperty('--car-color', v.target ? 'var(--accent)' : v.color);
+      car.innerHTML = carHTML();
+      el.appendChild(car);
 
       board.appendChild(el);
       attachDrag(el, v);
@@ -1128,6 +1277,14 @@
   wheelCloseBtn.addEventListener('click', closeWheelModal);
   spinBtn.addEventListener('click', spinWheel);
 
+  function openIntro() { introModal.hidden = false; }
+  function closeIntro() {
+    introModal.hidden = true;
+    try { localStorage.setItem(INTRO_SEEN_KEY, '1'); } catch (e) { /* ignore */ }
+  }
+  helpBtn.addEventListener('click', openIntro);
+  introStartBtn.addEventListener('click', closeIntro);
+
   window.addEventListener('resize', () => {
     if (currentScreen === 'game') { buildBoardChrome(); render(); }
   });
@@ -1137,6 +1294,9 @@
     buildWheelSegments();
     updateCoinsUI();
     updateWheelDot();
+    let seenIntro = false;
+    try { seenIntro = !!localStorage.getItem(INTRO_SEEN_KEY); } catch (e) { /* ignore */ }
+    if (!seenIntro && !hot) openIntro();
     fetch('levels.json').then(r => r.json()).then(data => {
       LEVELS = data;
       loadingEl.hidden = true;
