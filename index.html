@@ -1,0 +1,1180 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>חניון לילה</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@500;700;800&family=Rubik:wght@400;500;600&family=Share+Tech+Mono&display=swap">
+<style>
+  /* layout: two full-screen panels (level map, board) with a sticky garage-sign header on the game panel */
+  :root {
+    --asphalt: #202227;
+    --asphalt-deep: #16171b;
+    --line: #3d4049;
+    --line-faint: #2c2f36;
+    --paint: #f4c430;
+    --paint-dim: #8a7128;
+    --concrete: #4c4f58;
+    --text: #eceef2;
+    --muted: #8c90a0;
+    --accent: #ff5a4e;
+    --go: #37c86f;
+    --star-on: #ffd34d;
+    --star-off: #3a3d46;
+    --card: #2a2d34;
+    --card-locked: #222429;
+    font-family: 'Rubik', -apple-system, sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: var(--asphalt-deep);
+    color: var(--text);
+    overflow: hidden;
+    touch-action: none;
+  }
+  button { font-family: inherit; }
+  button:focus-visible, .level-card:focus-visible { outline: 2px solid var(--paint); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  #app {
+    height: 100%;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: max(14px, env(safe-area-inset-top, 0px)) 14px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* ---------- shared garage chrome ---------- */
+  .brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .brand .p-badge {
+    width: 30px; height: 30px;
+    border-radius: 7px;
+    background: var(--paint);
+    color: #2a2200;
+    font-family: 'Heebo', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: inset 0 0 0 2px rgba(0,0,0,0.15);
+  }
+  .brand h1 {
+    margin: 0;
+    font-family: 'Heebo', sans-serif;
+    font-weight: 800;
+    font-size: 21px;
+    letter-spacing: 0.2px;
+  }
+  .sub {
+    text-align: center;
+    margin: 0 0 8px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  #meta-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 8px 0 10px;
+  }
+  #coins-pill {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--card);
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 14px;
+    color: var(--star-on);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  #wheel-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--card);
+    color: var(--text);
+    border: none;
+    border-radius: 20px;
+    padding: 6px 13px;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  #wheel-btn .dot {
+    position: absolute;
+    top: -2px; left: -2px;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 2px var(--asphalt-deep);
+    animation: dot-pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes dot-pulse { 0%,100% { transform: scale(0.85); opacity: 0.85 } 50% { transform: scale(1.15); opacity: 1 } }
+
+  /* ---------- level select screen ---------- */
+  #screen-levels { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+  #levels-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 4px 2px 10px;
+  }
+  #levels-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+  .level-card {
+    position: relative;
+    aspect-ratio: 1;
+    border: none;
+    border-radius: 12px;
+    background: var(--card);
+    box-shadow: inset 0 0 0 1px var(--line), 0 2px 0 rgba(0,0,0,0.25);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 0;
+  }
+  .level-card .num {
+    font-family: 'Heebo', sans-serif;
+    font-weight: 800;
+    font-size: 20px;
+    font-variant-numeric: tabular-nums;
+  }
+  .level-card .grid-tag {
+    font-size: 9px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .level-card .stars {
+    display: flex;
+    gap: 1px;
+  }
+  .level-card .stars svg { width: 10px; height: 10px; }
+  .level-card.current { box-shadow: inset 0 0 0 2px var(--paint), 0 0 0 3px rgba(244,196,48,0.18), 0 2px 0 rgba(0,0,0,0.25); }
+  .level-card.locked {
+    background: var(--card-locked);
+    color: var(--muted);
+  }
+  .level-card .lock-icon { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0.55; }
+
+  /* ---------- game screen ---------- */
+  #screen-game { display: flex; flex-direction: column; align-items: center; height: 100%; min-height: 0; gap: 10px; }
+  #game-topbar {
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #back-btn, #reset-btn {
+    background: var(--card);
+    color: var(--text);
+    border: none;
+    border-radius: 10px;
+    width: 36px; height: 36px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  #level-title {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+    font-family: 'Heebo', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+  }
+
+  #hud {
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    gap: 8px;
+  }
+  .meter {
+    flex: 1;
+    background: var(--card);
+    border-radius: 10px;
+    padding: 6px 8px;
+    box-shadow: inset 0 0 0 1px var(--line);
+    text-align: center;
+    border: none;
+    color: var(--text);
+    min-width: 0;
+  }
+  .meter .label { font-size: 10px; color: var(--muted); letter-spacing: 0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .meter .value {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 18px;
+    color: var(--go);
+    font-variant-numeric: tabular-nums;
+  }
+  .meter.over .value { color: var(--accent); }
+  #hint-btn .value { color: var(--star-on); font-size: 16px; }
+  #hint-btn:disabled { opacity: 0.5; }
+  #star-preview { display: flex; gap: 4px; align-items: center; justify-content: center; padding-top: 2px; }
+  #star-preview svg { width: 16px; height: 16px; }
+
+  #board-wrap { position: relative; max-width: 100%; }
+  #board {
+    position: relative;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.012) 2px, rgba(255,255,255,0.012) 4px),
+      var(--asphalt);
+    border-radius: 6px;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.5), inset 0 0 0 1px #35373f;
+  }
+  .stall-line {
+    position: absolute;
+    background: var(--line-faint);
+  }
+  .wall {
+    position: absolute;
+    background: var(--concrete);
+    box-shadow: inset 0 -2px 0 rgba(255,255,255,0.06), inset 0 2px 0 rgba(0,0,0,0.3);
+  }
+  .exit-chevron {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    color: var(--go);
+    font-size: 20px;
+    animation: nudge 1.1s ease-in-out infinite;
+  }
+  @keyframes nudge { 0%,100% { transform: translateX(0); opacity: .75 } 50% { transform: translateX(4px); opacity: 1 } }
+  .exit-stripe {
+    position: absolute;
+    background: repeating-linear-gradient(45deg, var(--paint) 0 6px, #16171b 6px 12px);
+    border-radius: 2px;
+  }
+
+  .vehicle {
+    position: absolute;
+    border-radius: 9px;
+    box-shadow: 0 3px 7px rgba(0,0,0,0.4), inset 0 0 0 1px rgba(255,255,255,0.1);
+    cursor: grab;
+    user-select: none;
+    transition: box-shadow 0.15s ease;
+  }
+  .vehicle.dragging { cursor: grabbing; box-shadow: 0 9px 18px rgba(0,0,0,0.55), inset 0 0 0 1px rgba(255,255,255,0.22); z-index: 50; }
+  .vehicle.target { background: linear-gradient(180deg, #ff6b5e, var(--accent)); box-shadow: 0 0 0 2px rgba(255,90,78,0.3), 0 3px 10px rgba(255,90,78,0.35); }
+  .vehicle .glass { position: absolute; border-radius: 4px; background: rgba(255,255,255,0.14); }
+  .vehicle .wheel { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #111216; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); }
+  .vehicle.hint-glow { animation: hint-pulse 0.55s ease-in-out 4; z-index: 40; }
+  @keyframes hint-pulse {
+    0%, 100% { box-shadow: 0 3px 7px rgba(0,0,0,0.4), inset 0 0 0 1px rgba(255,255,255,0.1), 0 0 0 0 rgba(244,196,48,0.7); }
+    50% { box-shadow: 0 3px 7px rgba(0,0,0,0.4), inset 0 0 0 1px rgba(255,255,255,0.1), 0 0 0 7px rgba(244,196,48,0); }
+  }
+
+  #win-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(16,17,21,0.88);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border-radius: 6px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+    text-align: center;
+    padding: 16px;
+  }
+  #win-overlay.show { opacity: 1; pointer-events: all; }
+  #win-overlay h2 { margin: 0; font-family: 'Heebo', sans-serif; font-weight: 800; font-size: 24px; color: var(--go); }
+  #win-stars { display: flex; gap: 6px; }
+  #win-stars svg { width: 34px; height: 34px; }
+  #win-overlay p { margin: 0; color: var(--muted); font-size: 13px; }
+  #win-coins { font-family: 'Share Tech Mono', monospace; color: var(--star-on); font-size: 15px; }
+  #win-overlay .row { display: flex; gap: 10px; margin-top: 4px; }
+  #win-overlay button {
+    border: none;
+    border-radius: 20px;
+    padding: 10px 18px;
+    font-size: 13.5px;
+    font-weight: 600;
+    font-family: 'Rubik', sans-serif;
+  }
+  #next-btn { background: var(--go); color: #06210f; }
+  #again-btn { background: var(--card); color: var(--text); }
+  #levels-link-btn { background: var(--card); color: var(--text); }
+
+  #loading { color: var(--muted); font-size: 13px; text-align: center; padding-top: 40px; }
+
+  /* ---------- daily wheel modal ---------- */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(8,9,11,0.74);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .modal-card {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 20px 18px;
+    width: 100%;
+    max-width: 320px;
+    box-shadow: 0 18px 50px rgba(0,0,0,0.5), inset 0 0 0 1px var(--line);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .modal-card h2 {
+    margin: 0;
+    font-family: 'Heebo', sans-serif;
+    font-weight: 800;
+    font-size: 19px;
+  }
+  #wheel-outer {
+    position: relative;
+    width: 220px;
+    height: 220px;
+    margin: 4px 0;
+  }
+  #wheel-pointer {
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 20px;
+    color: var(--paint);
+    z-index: 5;
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,0.5));
+  }
+  #wheel {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    position: relative;
+    box-shadow: 0 0 0 6px var(--asphalt-deep), 0 0 0 9px var(--concrete), 0 10px 30px rgba(0,0,0,0.5);
+  }
+  #wheel .seg-label {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 50%;
+    height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    transform-origin: 0 0;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 15px;
+    color: #1b1300;
+    font-weight: 700;
+    padding-right: 14px;
+  }
+  #wheel-hub {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 36px; height: 36px;
+    transform: translate(-50%, -50%);
+    background: var(--paint);
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px var(--asphalt-deep), 0 2px 6px rgba(0,0,0,0.4);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    z-index: 4;
+  }
+  #spin-btn {
+    background: var(--go);
+    color: #06210f;
+    border: none;
+    border-radius: 22px;
+    padding: 11px 30px;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: 'Rubik', sans-serif;
+  }
+  #spin-btn:disabled { background: var(--line); color: var(--muted); }
+  #wheel-cooldown { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  #wheel-reward {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    animation: reward-pop 0.4s cubic-bezier(.26,1.6,.5,1);
+  }
+  #wheel-reward .big { font-size: 34px; }
+  #wheel-reward .amount { font-family: 'Heebo', sans-serif; font-weight: 800; font-size: 22px; color: var(--star-on); }
+  @keyframes reward-pop { 0% { transform: scale(0.5); opacity: 0 } 100% { transform: scale(1); opacity: 1 } }
+  #wheel-close-btn {
+    background: var(--card-locked);
+    color: var(--text);
+    border: none;
+    border-radius: 20px;
+    padding: 9px 20px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  #toast {
+    position: fixed;
+    left: 50%;
+    bottom: 26px;
+    transform: translateX(-50%) translateY(20px);
+    background: #111216;
+    color: var(--text);
+    padding: 10px 18px;
+    border-radius: 20px;
+    font-size: 13px;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.45), inset 0 0 0 1px var(--line);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 200;
+    max-width: calc(100% - 32px);
+    text-align: center;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div id="app" dir="rtl" lang="he">
+  <div class="brand">
+    <div class="p-badge">P</div>
+    <h1>חניון לילה</h1>
+  </div>
+  <div id="meta-row">
+    <div id="coins-pill">🪙 <span id="coins-value">0</span></div>
+    <button id="wheel-btn">🎡 גלגל יומי<span class="dot" id="wheel-dot" hidden></span></button>
+  </div>
+
+  <div id="loading">טוען שלבים…</div>
+
+  <div id="screen-levels" hidden>
+    <p class="sub">בחרו שלב לפריקה</p>
+    <div id="levels-scroll">
+      <div id="levels-grid"></div>
+    </div>
+  </div>
+
+  <div id="screen-game" hidden>
+    <div id="game-topbar">
+      <button id="back-btn" aria-label="חזרה לשלבים">→</button>
+      <div id="level-title"></div>
+      <button id="reset-btn" aria-label="התחל מחדש">⟲</button>
+    </div>
+    <div id="hud">
+      <div class="meter"><div class="label">מהלכים</div><div class="value" id="move-count">0</div></div>
+      <div class="meter"><div class="label">יעד ל-⭐⭐⭐</div><div class="value" id="target-count">0</div></div>
+      <button class="meter" id="hint-btn"><div class="label">רמז</div><div class="value" id="hint-cost">0 🪙</div></button>
+    </div>
+    <div id="star-preview"></div>
+    <div id="board-wrap">
+      <div id="board"></div>
+      <div id="win-overlay">
+        <h2>המכונית יצאה! 🚗💨</h2>
+        <div id="win-stars"></div>
+        <p id="win-moves-text"></p>
+        <p id="win-coins"></p>
+        <div class="row">
+          <button id="again-btn">שוב</button>
+          <button id="levels-link-btn">שלבים</button>
+          <button id="next-btn">הבא ←</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="wheel-modal" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <h2>🎡 גלגל המזל היומי</h2>
+      <div id="wheel-outer">
+        <div id="wheel-pointer">▼</div>
+        <div id="wheel"></div>
+        <div id="wheel-hub">P</div>
+      </div>
+      <button id="spin-btn">סובבו!</button>
+      <div id="wheel-cooldown" hidden></div>
+      <div id="wheel-reward" hidden></div>
+      <button id="wheel-close-btn">סגירה</button>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+</div>
+
+<script>
+(function () {
+  const STORAGE_KEY = 'parking-night-progress-v2';
+  const HINT_COST = 15;
+  const SPIN_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+  const WHEEL_REWARDS = [20, 60, 15, 120, 30, 250, 40, 80];
+  const WHEEL_COLORS = ['#f4c430', '#e8a93c', '#f4c430', '#e8a93c', '#f4c430', '#ffb703', '#f4c430', '#e8a93c'];
+
+  let GRID = 6;
+  let EXIT_ROW = 2;
+
+  const loadingEl = document.getElementById('loading');
+  const screenLevels = document.getElementById('screen-levels');
+  const screenGame = document.getElementById('screen-game');
+  const levelsGrid = document.getElementById('levels-grid');
+  const levelTitleEl = document.getElementById('level-title');
+  const moveCountEl = document.getElementById('move-count');
+  const targetCountEl = document.getElementById('target-count');
+  const starPreviewEl = document.getElementById('star-preview');
+  const movesMeter = moveCountEl.closest('.meter');
+  const board = document.getElementById('board');
+  const winOverlay = document.getElementById('win-overlay');
+  const winStarsEl = document.getElementById('win-stars');
+  const winMovesText = document.getElementById('win-moves-text');
+  const winCoinsEl = document.getElementById('win-coins');
+  const coinsValueEl = document.getElementById('coins-value');
+  const wheelBtn = document.getElementById('wheel-btn');
+  const wheelDot = document.getElementById('wheel-dot');
+  const wheelModal = document.getElementById('wheel-modal');
+  const wheelEl = document.getElementById('wheel');
+  const spinBtn = document.getElementById('spin-btn');
+  const wheelCooldownEl = document.getElementById('wheel-cooldown');
+  const wheelRewardEl = document.getElementById('wheel-reward');
+  const wheelCloseBtn = document.getElementById('wheel-close-btn');
+  const hintBtn = document.getElementById('hint-btn');
+  const hintCostEl = document.getElementById('hint-cost');
+  const toastEl = document.getElementById('toast');
+
+  let LEVELS = [];
+  let progress = { stars: {}, unlocked: 1, coins: 60, lastSpinAt: 0 };
+  let currentScreen = 'levels';
+  let currentLevelIndex = null; // 1-based
+  let vehicles = [];
+  let moveCount = 0;
+  let won = false;
+  let CELL = 56;
+  let BOARD_PX = CELL * GRID;
+  let spinning = false;
+  let cooldownTimer = null;
+  let toastTimer = null;
+
+  function starSVG(filled) {
+    return `<svg viewBox="0 0 24 24" fill="${filled ? 'var(--star-on)' : 'var(--star-off)'}">
+      <path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.6 6.1 20.7l1.3-6.6L2.5 9.5l6.6-.8z"/>
+    </svg>`;
+  }
+
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          progress = {
+            stars: parsed.stars || {},
+            unlocked: parsed.unlocked || 1,
+            coins: typeof parsed.coins === 'number' ? parsed.coins : 60,
+            lastSpinAt: parsed.lastSpinAt || 0,
+          };
+        }
+      }
+    } catch (e) { /* storage unavailable: play with defaults */ }
+  }
+
+  function saveProgress() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (e) { /* ignore */ }
+  }
+
+  function updateCoinsUI() {
+    coinsValueEl.textContent = progress.coins;
+    hintCostEl.textContent = `${HINT_COST} 🪙`;
+    hintBtn.disabled = progress.coins < HINT_COST;
+  }
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+  }
+
+  function starsForMoves(moves, optimal) {
+    if (moves <= optimal) return 3;
+    if (moves <= optimal + 2) return 2;
+    return 1;
+  }
+
+  function showScreen(name) {
+    currentScreen = name;
+    screenLevels.hidden = name !== 'levels';
+    screenGame.hidden = name !== 'game';
+  }
+
+  function renderLevelsGrid() {
+    levelsGrid.innerHTML = '';
+    LEVELS.forEach((lvl) => {
+      const n = lvl.level;
+      const locked = n > progress.unlocked;
+      const stars = progress.stars[n] || 0;
+      const btn = document.createElement('button');
+      btn.className = 'level-card' + (locked ? ' locked' : '') + (n === currentLevelIndex ? ' current' : '');
+      if (locked) {
+        btn.innerHTML = `<div class="lock-icon">🔒</div>`;
+        btn.disabled = true;
+      } else {
+        btn.innerHTML = `<div class="num">${n}</div><div class="grid-tag">${lvl.grid}×${lvl.grid}</div><div class="stars">${[0,1,2].map(i => starSVG(i < stars)).join('')}</div>`;
+        btn.addEventListener('click', () => startLevel(n));
+      }
+      levelsGrid.appendChild(btn);
+    });
+  }
+
+  function startLevel(n) {
+    currentLevelIndex = n;
+    const lvl = LEVELS.find(l => l.level === n);
+    GRID = lvl.grid;
+    EXIT_ROW = lvl.exitRow;
+    vehicles = lvl.vehicles.map(v => ({ ...v }));
+    moveCount = 0;
+    won = false;
+    levelTitleEl.textContent = `שלב ${n} מתוך ${LEVELS.length} · ${GRID}×${GRID}`;
+    targetCountEl.textContent = lvl.optimal;
+    winOverlay.classList.remove('show');
+    updateHud();
+    updateCoinsUI();
+    showScreen('game');
+    buildBoardChrome();
+    render();
+  }
+
+  function updateHud() {
+    moveCountEl.textContent = moveCount;
+    const lvl = LEVELS.find(l => l.level === currentLevelIndex);
+    const over = moveCount > lvl.optimal;
+    movesMeter.classList.toggle('over', over);
+    if (moveCount === 0) {
+      starPreviewEl.innerHTML = [0,1,2].map(() => starSVG(true)).join('');
+    } else {
+      const s = starsForMoves(moveCount, lvl.optimal);
+      starPreviewEl.innerHTML = [0,1,2].map(i => starSVG(i < s)).join('');
+    }
+  }
+
+  function computeCell() {
+    const available = Math.min(window.innerWidth, 420) - 32;
+    CELL = Math.max(26, Math.min(58, Math.floor(available / GRID)));
+    BOARD_PX = CELL * GRID;
+  }
+
+  function buildBoardChrome() {
+    computeCell();
+    board.style.width = BOARD_PX + 'px';
+    board.style.height = BOARD_PX + 'px';
+    board.querySelectorAll('.stall-line, .wall, .exit-chevron, .exit-stripe').forEach(el => el.remove());
+
+    for (let i = 1; i < GRID; i++) {
+      const vline = document.createElement('div');
+      vline.className = 'stall-line';
+      vline.style.cssText = `left:${i*CELL}px;top:0;width:1px;height:${BOARD_PX}px`;
+      board.appendChild(vline);
+      const hline = document.createElement('div');
+      hline.className = 'stall-line';
+      hline.style.cssText = `top:${i*CELL}px;left:0;height:1px;width:${BOARD_PX}px`;
+      board.appendChild(hline);
+    }
+
+    const wallT = 5;
+    const addWall = (css) => { const w = document.createElement('div'); w.className = 'wall'; w.style.cssText = css; board.appendChild(w); };
+    addWall(`left:${-wallT}px;top:${-wallT}px;width:${BOARD_PX + wallT*2}px;height:${wallT}px;border-radius:4px 4px 0 0`);
+    addWall(`left:${-wallT}px;bottom:${-wallT}px;width:${BOARD_PX + wallT*2}px;height:${wallT}px;border-radius:0 0 4px 4px`);
+    addWall(`left:${-wallT}px;top:${-wallT}px;width:${wallT}px;height:${BOARD_PX + wallT*2}px`);
+    // right wall, split around the exit row
+    addWall(`right:${-wallT}px;top:${-wallT}px;width:${wallT}px;height:${EXIT_ROW*CELL + wallT}px`);
+    addWall(`right:${-wallT}px;top:${(EXIT_ROW+1)*CELL}px;width:${wallT}px;height:${BOARD_PX - (EXIT_ROW+1)*CELL + wallT}px`);
+
+    const stripe = document.createElement('div');
+    stripe.className = 'exit-stripe';
+    stripe.style.cssText = `right:${-wallT}px;top:${EXIT_ROW*CELL + CELL*0.1}px;width:${wallT}px;height:${CELL*0.8}px`;
+    board.appendChild(stripe);
+
+    const chevron = document.createElement('div');
+    chevron.className = 'exit-chevron';
+    chevron.style.cssText = `left:${BOARD_PX + 8}px;top:${EXIT_ROW*CELL}px;height:${CELL}px`;
+    chevron.textContent = '›';
+    board.appendChild(chevron);
+  }
+
+  function cloneLevel(n) {
+    const lvl = LEVELS.find(l => l.level === n);
+    return lvl.vehicles.map(v => ({ ...v }));
+  }
+
+  function occupiedCells(v, col, row) {
+    const cells = [];
+    for (let i = 0; i < v.length; i++) {
+      if (v.orientation === 'h') cells.push([col + i, row]);
+      else cells.push([col, row + i]);
+    }
+    return cells;
+  }
+
+  function collides(v, col, row) {
+    if (col < 0 || row < 0) return true;
+    const maxCol = v.orientation === 'h' ? GRID - v.length : GRID - 1;
+    const maxRow = v.orientation === 'v' ? GRID - v.length : GRID - 1;
+    const exiting = v.target && v.orientation === 'h' && row === EXIT_ROW && col === maxCol + 1;
+    if (!exiting && (col > maxCol || row > maxRow)) return true;
+
+    const mine = occupiedCells(v, col, row);
+    for (const other of vehicles) {
+      if (other.id === v.id) continue;
+      const otherCells = occupiedCells(other, other.col, other.row);
+      for (const [mc, mr] of mine) {
+        if (mc >= GRID || mr >= GRID) continue;
+        for (const [oc, orow] of otherCells) {
+          if (mc === oc && mr === orow) return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function pxFor(v) {
+    return {
+      left: v.col * CELL,
+      top: v.row * CELL,
+      width: v.orientation === 'h' ? v.length * CELL : CELL,
+      height: v.orientation === 'v' ? v.length * CELL : CELL,
+    };
+  }
+
+  function render() {
+    board.querySelectorAll('.vehicle').forEach(el => el.remove());
+    vehicles.forEach(v => {
+      const el = document.createElement('div');
+      el.className = 'vehicle' + (v.target ? ' target' : '');
+      el.dataset.id = v.id;
+      if (!v.target) el.style.background = v.color;
+      const { left, top, width, height } = pxFor(v);
+      el.style.left = left + 'px';
+      el.style.top = top + 'px';
+      el.style.width = width + 'px';
+      el.style.height = height + 'px';
+
+      const glass = document.createElement('div');
+      if (v.orientation === 'h') {
+        glass.style.cssText = `left:${width*0.32}px;top:${height*0.22}px;width:${width*0.4}px;height:${height*0.56}px`;
+      } else {
+        glass.style.cssText = `left:${width*0.22}px;top:${height*0.32}px;width:${width*0.56}px;height:${height*0.4}px`;
+      }
+      glass.className = 'glass';
+      el.appendChild(glass);
+
+      const wheelInset = 4;
+      const wheelPositions = v.orientation === 'h'
+        ? [[wheelInset, -2], [width - wheelInset - 6, -2], [wheelInset, height - 4], [width - wheelInset - 6, height - 4]]
+        : [[-2, wheelInset], [-2, height - wheelInset - 6], [width - 4, wheelInset], [width - 4, height - wheelInset - 6]];
+      wheelPositions.forEach(([wx, wy]) => {
+        const w = document.createElement('div');
+        w.className = 'wheel';
+        w.style.left = wx + 'px';
+        w.style.top = wy + 'px';
+        el.appendChild(w);
+      });
+
+      board.appendChild(el);
+      attachDrag(el, v);
+    });
+  }
+
+  function attachDrag(el, v) {
+    let startX, startY, startCol, startRow, dragging = false;
+
+    function onDown(e) {
+      if (won) return;
+      startX = e.clientX; startY = e.clientY;
+      startCol = v.col; startRow = v.row;
+      dragging = true;
+      el.classList.add('dragging');
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+    }
+
+    function onMove(e) {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (v.orientation === 'h') {
+        const targetCol = startCol + Math.round(dx / CELL);
+        let best = v.col;
+        const step = targetCol > v.col ? 1 : -1;
+        let c = v.col;
+        while (c !== targetCol) {
+          const next = c + step;
+          if (collides(v, next, v.row)) break;
+          c = next;
+          best = c;
+        }
+        v.col = best;
+      } else {
+        const targetRow = startRow + Math.round(dy / CELL);
+        let best = v.row;
+        const step = targetRow > v.row ? 1 : -1;
+        let r = v.row;
+        while (r !== targetRow) {
+          const next = r + step;
+          if (collides(v, v.col, next)) break;
+          r = next;
+          best = r;
+        }
+        v.row = best;
+      }
+      const { left, top } = pxFor(v);
+      el.style.left = left + 'px';
+      el.style.top = top + 'px';
+      checkWin(v);
+    }
+
+    function onUp() {
+      dragging = false;
+      el.classList.remove('dragging');
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      if (v.col !== startCol || v.row !== startRow) {
+        moveCount++;
+      }
+      updateHud();
+      if (won) {
+        finishLevel();
+      } else {
+        if (v.orientation === 'h' && v.col > GRID - v.length) v.col = GRID - v.length;
+        if (v.orientation === 'v' && v.row > GRID - v.length) v.row = GRID - v.length;
+        const { left, top } = pxFor(v);
+        el.style.left = left + 'px';
+        el.style.top = top + 'px';
+      }
+    }
+
+    el.addEventListener('pointerdown', onDown);
+  }
+
+  function checkWin(v) {
+    if (!v.target || won) return;
+    if (v.row === EXIT_ROW && v.col + v.length - 1 >= GRID) {
+      won = true;
+    }
+  }
+
+  function levelReward(lvl, stars) {
+    return 10 + lvl.level * 2 + stars * 5;
+  }
+
+  function finishLevel() {
+    const lvl = LEVELS.find(l => l.level === currentLevelIndex);
+    const stars = starsForMoves(moveCount, lvl.optimal);
+    const prevStars = progress.stars[currentLevelIndex] || 0;
+    if (stars > prevStars) progress.stars[currentLevelIndex] = stars;
+    if (currentLevelIndex + 1 > progress.unlocked) progress.unlocked = Math.min(LEVELS.length, currentLevelIndex + 1);
+    const reward = levelReward(lvl, stars);
+    progress.coins += reward;
+    saveProgress();
+    updateCoinsUI();
+
+    winStarsEl.innerHTML = [0,1,2].map(i => starSVG(i < stars)).join('');
+    const parText = moveCount <= lvl.optimal
+      ? `פתרתם ב-${moveCount} מהלכים — בדיוק היעד!`
+      : `פתרתם ב-${moveCount} מהלכים (יעד: ${lvl.optimal})`;
+    winMovesText.textContent = parText;
+    winCoinsEl.textContent = `+${reward} 🪙`;
+    document.getElementById('next-btn').style.visibility = currentLevelIndex < LEVELS.length ? 'visible' : 'hidden';
+    winOverlay.classList.add('show');
+  }
+
+  function resetCurrentLevel() {
+    if (currentLevelIndex == null) return;
+    vehicles = cloneLevel(currentLevelIndex);
+    moveCount = 0;
+    won = false;
+    winOverlay.classList.remove('show');
+    updateHud();
+    render();
+  }
+
+  // ---------- hint solver (BFS over slide-moves of the CURRENT board state) ----------
+  function solveHintMove() {
+    const templates = vehicles.map(v => ({
+      id: v.id, orientation: v.orientation, length: v.length, target: !!v.target,
+      fixed: v.orientation === 'h' ? v.row : v.col,
+    }));
+    const startState = vehicles.map(v => v.orientation === 'h' ? v.col : v.row);
+
+    function cellsFor(idx, coord) {
+      const t = templates[idx];
+      const cells = [];
+      for (let i = 0; i < t.length; i++) {
+        cells.push(t.orientation === 'h' ? (coord + i) + ',' + t.fixed : t.fixed + ',' + (coord + i));
+      }
+      return cells;
+    }
+    function maxCoord(idx) { return GRID - templates[idx].length; }
+    function isWinState(state) {
+      for (let i = 0; i < templates.length; i++) {
+        const t = templates[i];
+        if (t.target && t.fixed === EXIT_ROW && state[i] + t.length - 1 >= GRID) return true;
+      }
+      return false;
+    }
+    function movesFrom(state) {
+      const occ = new Map();
+      for (let i = 0; i < templates.length; i++) for (const c of cellsFor(i, state[i])) occ.set(c, i);
+      const results = [];
+      for (let i = 0; i < templates.length; i++) {
+        const t = templates[i];
+        for (const dir of [-1, 1]) {
+          let c = state[i];
+          while (true) {
+            const nc = c + dir;
+            const canExit = t.target && t.orientation === 'h' && t.fixed === EXIT_ROW && dir === 1 && nc === maxCoord(i) + 1;
+            if (nc < 0 || (nc > maxCoord(i) && !canExit)) break;
+            if (!canExit) {
+              let blocked = false;
+              for (const cell of cellsFor(i, nc)) {
+                const o = occ.get(cell);
+                if (o !== undefined && o !== i) { blocked = true; break; }
+              }
+              if (blocked) break;
+            }
+            c = nc;
+            const ns = state.slice(); ns[i] = c;
+            results.push({ state: ns, idx: i, coord: c });
+            if (canExit) break;
+          }
+        }
+      }
+      return results;
+    }
+
+    if (isWinState(startState)) return null;
+    const startKey = startState.join(',');
+    const visited = new Set([startKey]);
+    const parent = new Map();
+    let frontier = [startState];
+    const MAX_STATES = 220000;
+
+    while (frontier.length) {
+      const next = [];
+      for (const state of frontier) {
+        for (const mv of movesFrom(state)) {
+          const key = mv.state.join(',');
+          if (visited.has(key)) continue;
+          visited.add(key);
+          parent.set(key, { prevKey: state.join(','), idx: mv.idx });
+          if (isWinState(mv.state)) {
+            let curKey = key;
+            let curEntry = parent.get(curKey);
+            while (curEntry.prevKey !== startKey) {
+              curKey = curEntry.prevKey;
+              curEntry = parent.get(curKey);
+            }
+            return templates[curEntry.idx].id;
+          }
+          next.push(mv.state);
+          if (visited.size > MAX_STATES) return null;
+        }
+      }
+      frontier = next;
+    }
+    return null;
+  }
+
+  function useHint() {
+    if (won || currentLevelIndex == null) return;
+    if (progress.coins < HINT_COST) { showToast('אין מספיק מטבעות — סובבו בגלגל היומי!'); return; }
+    const vehicleId = solveHintMove();
+    if (!vehicleId) { showToast('אין רמז זמין כרגע'); return; }
+    progress.coins -= HINT_COST;
+    saveProgress();
+    updateCoinsUI();
+    const el = board.querySelector(`.vehicle[data-id="${vehicleId}"]`);
+    if (el) {
+      el.classList.remove('hint-glow');
+      void el.offsetWidth;
+      el.classList.add('hint-glow');
+    }
+  }
+
+  // ---------- daily wheel ----------
+  function buildWheelSegments() {
+    wheelEl.innerHTML = '';
+    const n = WHEEL_REWARDS.length;
+    const segAngle = 360 / n;
+    const stops = WHEEL_COLORS.map((c, i) => `${c} ${i*segAngle}deg ${(i+1)*segAngle}deg`).join(',');
+    wheelEl.style.background = `conic-gradient(${stops})`;
+    WHEEL_REWARDS.forEach((reward, i) => {
+      const label = document.createElement('div');
+      label.className = 'seg-label';
+      const midAngle = i*segAngle + segAngle/2;
+      label.style.transform = `rotate(${midAngle}deg)`;
+      label.innerHTML = `<span style="display:inline-block;transform:rotate(${-midAngle}deg)">${reward}</span>`;
+      wheelEl.appendChild(label);
+    });
+  }
+
+  function canSpinNow() {
+    return Date.now() - (progress.lastSpinAt || 0) >= SPIN_COOLDOWN_MS;
+  }
+
+  function updateWheelDot() {
+    wheelDot.hidden = !canSpinNow();
+  }
+
+  function updateSpinAvailability() {
+    if (canSpinNow()) {
+      spinBtn.disabled = false;
+      spinBtn.hidden = false;
+      wheelCooldownEl.hidden = true;
+      clearInterval(cooldownTimer);
+    } else {
+      spinBtn.hidden = true;
+      wheelCooldownEl.hidden = false;
+      startCooldownTicker();
+    }
+    updateWheelDot();
+  }
+
+  function startCooldownTicker() {
+    clearInterval(cooldownTimer);
+    function tick() {
+      const remain = SPIN_COOLDOWN_MS - (Date.now() - progress.lastSpinAt);
+      if (remain <= 0) { clearInterval(cooldownTimer); updateSpinAvailability(); return; }
+      const h = Math.floor(remain / 3600000);
+      const m = Math.floor((remain % 3600000) / 60000);
+      const s = Math.floor((remain % 60000) / 1000);
+      wheelCooldownEl.textContent = `הסיבוב הבא בעוד ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    }
+    tick();
+    cooldownTimer = setInterval(tick, 1000);
+  }
+
+  function openWheelModal() {
+    wheelModal.hidden = false;
+    wheelRewardEl.hidden = true;
+    wheelEl.style.transition = 'none';
+    updateSpinAvailability();
+  }
+
+  function closeWheelModal() {
+    wheelModal.hidden = true;
+    clearInterval(cooldownTimer);
+  }
+
+  function spinWheel() {
+    if (spinning || !canSpinNow()) return;
+    spinning = true;
+    spinBtn.disabled = true;
+    const n = WHEEL_REWARDS.length;
+    const segAngle = 360 / n;
+    const chosen = Math.floor(Math.random() * n);
+    const extraSpins = 6;
+    const targetAngle = 360 * extraSpins + (360 - (chosen * segAngle + segAngle / 2));
+    wheelEl.style.transition = 'transform 3.8s cubic-bezier(.12,.66,.16,1)';
+    wheelEl.style.transform = `rotate(${targetAngle}deg)`;
+    setTimeout(() => {
+      spinning = false;
+      const reward = WHEEL_REWARDS[chosen];
+      progress.coins += reward;
+      progress.lastSpinAt = Date.now();
+      saveProgress();
+      updateCoinsUI();
+      wheelRewardEl.hidden = false;
+      wheelRewardEl.innerHTML = `<div class="big">🎉</div><div class="amount">+${reward} 🪙</div>`;
+      updateSpinAvailability();
+    }, 3900);
+  }
+
+  document.getElementById('back-btn').addEventListener('click', () => {
+    renderLevelsGrid();
+    showScreen('levels');
+  });
+  document.getElementById('reset-btn').addEventListener('click', resetCurrentLevel);
+  document.getElementById('again-btn').addEventListener('click', resetCurrentLevel);
+  document.getElementById('levels-link-btn').addEventListener('click', () => {
+    renderLevelsGrid();
+    showScreen('levels');
+  });
+  document.getElementById('next-btn').addEventListener('click', () => {
+    if (currentLevelIndex < LEVELS.length) startLevel(currentLevelIndex + 1);
+  });
+  hintBtn.addEventListener('click', useHint);
+  wheelBtn.addEventListener('click', openWheelModal);
+  wheelCloseBtn.addEventListener('click', closeWheelModal);
+  spinBtn.addEventListener('click', spinWheel);
+
+  window.addEventListener('resize', () => {
+    if (currentScreen === 'game') { buildBoardChrome(); render(); }
+  });
+
+  function boot(hot) {
+    loadProgress();
+    buildWheelSegments();
+    updateCoinsUI();
+    updateWheelDot();
+    fetch('levels.json').then(r => r.json()).then(data => {
+      LEVELS = data;
+      loadingEl.hidden = true;
+      if (hot && hot.levelIndex && LEVELS.some(l => l.level === hot.levelIndex)) {
+        currentLevelIndex = hot.levelIndex;
+        const lvl = LEVELS.find(l => l.level === currentLevelIndex);
+        GRID = lvl.grid;
+        EXIT_ROW = lvl.exitRow;
+        vehicles = hot.vehicles;
+        moveCount = hot.moveCount || 0;
+        won = !!hot.won;
+        levelTitleEl.textContent = `שלב ${currentLevelIndex} מתוך ${LEVELS.length} · ${GRID}×${GRID}`;
+        targetCountEl.textContent = lvl.optimal;
+        updateHud();
+        showScreen(hot.screen === 'game' ? 'game' : 'levels');
+        if (hot.screen === 'game') { buildBoardChrome(); render(); if (won) winOverlay.classList.add('show'); }
+        else renderLevelsGrid();
+      } else {
+        renderLevelsGrid();
+        showScreen('levels');
+      }
+    }).catch(() => {
+      loadingEl.textContent = 'לא ניתן לטעון את השלבים כרגע.';
+    });
+  }
+
+  function snapshotState() {
+    return { screen: currentScreen, levelIndex: currentLevelIndex, vehicles, moveCount, won };
+  }
+
+  if (window.claude && window.claude.hot) {
+    window.claude.hot.snapshot(snapshotState);
+    if (window.claude.hot.ready) window.claude.hot.ready(boot);
+    else boot(window.claude.hot.data);
+  } else {
+    boot();
+  }
+})();
+</script>
+</body>
+</html>
