@@ -917,6 +917,9 @@
   function playHintSound() {
     playTone(1046.5, 0, 0.14, 'sine', 0.1);
   }
+  function vibrate(pattern) {
+    try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) { /* unsupported (e.g. iOS Safari) */ }
+  }
   const CONFETTI_COLORS = ['#ff5a4e', '#37c86f', '#f4c430', '#4f8df5', '#c97bf0', '#45c7c2'];
   function launchConfetti() {
     for (let i = 0; i < 26; i++) {
@@ -1259,6 +1262,7 @@
     winOverlay.classList.add('show');
     launchConfetti();
     playWinSound();
+    vibrate([40, 40, 80]);
   }
 
   function resetCurrentLevel() {
@@ -1372,6 +1376,7 @@
       void el.offsetWidth;
       el.classList.add('hint-glow');
       playHintSound();
+      vibrate(25);
     }
   }
 
@@ -1466,6 +1471,7 @@
       wheelRewardEl.hidden = false;
       wheelRewardEl.innerHTML = `<div class="big">🎉</div><div class="amount">+${reward} 🪙</div>`;
       playSpinWinSound();
+      vibrate([30, 30, 30]);
       updateSpinAvailability();
     }, 3900);
   }
@@ -1552,5 +1558,6 @@
   }
 })();
 </script>
+<script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
