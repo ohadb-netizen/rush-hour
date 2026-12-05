@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="he" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>חניון לילה</title>
+<title>Rush Hour</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@500;700;800&family=Rubik:wght@400;500;600&family=Share+Tech+Mono&display=swap">
 <style>
   /* layout: two full-screen panels (level map, board) with a sticky garage-sign header on the game panel */
@@ -300,68 +300,104 @@
     transform: translate(-50%, -50%);
   }
   .vehicle.h .car { transform: translate(-50%, -50%) rotate(90deg); }
-  .car-shadow {
-    position: absolute;
-    left: 6%; right: 6%; top: 6%; bottom: 2%;
-    background: rgba(0,0,0,0.35);
-    border-radius: 40% 40% 24% 24% / 18% 18% 10% 10%;
-    filter: blur(2px);
-    transform: translateY(6%);
-  }
+
+  /* sedan silhouette: mostly a square-cornered body (cabin + trunk) with a short tapered hood up front */
   .car-body {
     position: absolute;
-    left: 10%; right: 10%; top: 3%; bottom: 3%;
+    left: 10%; right: 10%; top: 1%; bottom: 1%;
     background: var(--car-color);
-    border-radius: 42% 42% 20% 20% / 20% 20% 9% 9%;
-    box-shadow: 0 3px 6px rgba(0,0,0,0.4), inset 0 0 0 1px rgba(255,255,255,0.18), inset 0 10px 14px rgba(255,255,255,0.12);
+    clip-path: polygon(
+      38% 0%, 62% 0%,
+      78% 9%, 90% 18%,
+      94% 22%,
+      94% 94%,
+      88% 100%, 12% 100%,
+      6% 94%,
+      6% 22%,
+      10% 18%, 22% 9%
+    );
+    filter: drop-shadow(0 3px 4px rgba(0,0,0,0.45));
+  }
+  /* van/pickup silhouette: a blunter, shorter hood in front of a full boxy cargo body */
+  .vehicle.truck .car-body {
+    clip-path: polygon(
+      34% 0%, 66% 0%,
+      82% 7%, 92% 14%,
+      95% 16%,
+      95% 96%,
+      88% 100%, 12% 100%,
+      5% 96%,
+      5% 16%,
+      8% 14%, 18% 7%
+    );
   }
   .vehicle.target .car-body {
-    background: linear-gradient(180deg, color-mix(in srgb, var(--car-color) 80%, white), var(--car-color));
-    box-shadow: 0 3px 6px rgba(0,0,0,0.4), inset 0 0 0 1px rgba(255,255,255,0.25), 0 0 14px rgba(255,90,78,0.45);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--car-color) 75%, white), var(--car-color) 55%);
+    filter: drop-shadow(0 3px 4px rgba(0,0,0,0.45)) drop-shadow(0 0 7px rgba(255,90,78,0.6));
+  }
+  .car-gloss {
+    position: absolute;
+    left: 0; right: 0; top: 0; height: 40%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.22), transparent);
   }
   .car-roof {
     position: absolute;
-    left: 16%; right: 16%; top: 24%; bottom: 24%;
-    background: rgba(20,22,26,0.32);
-    border-radius: 30% 30% 20% 20% / 22% 22% 14% 14%;
-    box-shadow: inset 0 1px 2px rgba(255,255,255,0.25);
+    left: 16%; right: 16%; top: 26%; bottom: 14%;
+    background: rgba(18,20,24,0.4);
+    border-radius: 18% 18% 10% 10% / 14% 14% 8% 8%;
   }
-  .car-mirror {
-    position: absolute;
-    width: 9%; height: 4%;
-    top: 27%;
-    background: rgba(20,22,26,0.5);
-    border-radius: 2px;
-  }
-  .car-mirror.l { left: 4%; }
-  .car-mirror.r { right: 4%; }
-  .car-light {
-    position: absolute;
-    width: 16%; height: 4.5%;
-    border-radius: 2px;
-  }
-  .car-light.head { top: 5%; background: #fff3c2; box-shadow: 0 0 4px rgba(255,243,194,0.6); }
-  .car-light.head.l { left: 14%; }
-  .car-light.head.r { right: 14%; }
-  .car-light.tail { bottom: 5%; background: var(--accent); }
-  .car-light.tail.l { left: 14%; }
-  .car-light.tail.r { right: 14%; }
+  .vehicle.truck .car-roof { top: 18%; bottom: 6%; border-radius: 10% 10% 6% 6%; }
   .car-stripe {
     position: absolute;
-    left: 47%; width: 6%; top: 10%; bottom: 10%;
-    background: rgba(255,255,255,0.22);
+    left: 47%; width: 6%; top: 30%; bottom: 10%;
+    background: rgba(255,255,255,0.16);
     border-radius: 3px;
   }
   .vehicle.target .car-stripe { display: none; }
   .car-roof-light {
     display: none;
     position: absolute;
-    left: 38%; right: 38%; top: 30%; height: 7%;
+    left: 40%; right: 40%; top: 20%; height: 6%;
     background: #ffe27a;
     border-radius: 2px;
     box-shadow: 0 0 6px rgba(255,226,122,0.8);
   }
   .vehicle.target .car-roof-light { display: block; }
+
+  /* wheels + mirrors + lights sit outside the body's clip-path, so they can poke past its silhouette */
+  .car-wheel {
+    position: absolute;
+    width: 10%; height: 9%;
+    background: #15171a;
+    border-radius: 2px;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+  }
+  .car-wheel.fl { left: -2%; top: 24%; }
+  .car-wheel.fr { right: -2%; top: 24%; }
+  .car-wheel.rl { left: -2%; top: 78%; }
+  .car-wheel.rr { right: -2%; top: 78%; }
+  .vehicle.truck .car-wheel.fl, .vehicle.truck .car-wheel.fr { top: 18%; }
+  .vehicle.truck .car-wheel.rl, .vehicle.truck .car-wheel.rr { top: 82%; }
+  .car-mirror {
+    position: absolute;
+    width: 6%; height: 3.5%;
+    top: 18%;
+    background: rgba(18,20,24,0.65);
+    border-radius: 2px;
+  }
+  .car-mirror.l { left: 3%; }
+  .car-mirror.r { right: 3%; }
+  .car-light {
+    position: absolute;
+    width: 14%; height: 3.5%;
+    border-radius: 2px;
+  }
+  .car-light.head { top: 2%; background: #fff3c2; box-shadow: 0 0 4px rgba(255,243,194,0.6); }
+  .car-light.head.l { left: 18%; }
+  .car-light.head.r { right: 18%; }
+  .car-light.tail { bottom: 2%; background: var(--accent); }
+  .car-light.tail.l { left: 15%; }
+  .car-light.tail.r { right: 15%; }
 
   #win-overlay {
     position: absolute;
@@ -587,21 +623,21 @@
 </style>
 </head>
 <body>
-<div id="app" dir="rtl" lang="he">
-  <button id="help-btn" aria-label="איך משחקים">?</button>
+<div id="app" dir="ltr" lang="en">
+  <button id="help-btn" aria-label="How to play">?</button>
   <div class="brand">
     <div class="p-badge">P</div>
-    <h1>חניון לילה</h1>
+    <h1>Rush Hour</h1>
   </div>
   <div id="meta-row">
     <div id="coins-pill">🪙 <span id="coins-value">0</span></div>
-    <button id="wheel-btn">🎡 גלגל יומי<span class="dot" id="wheel-dot" hidden></span></button>
+    <button id="wheel-btn">🎡 Daily Spin<span class="dot" id="wheel-dot" hidden></span></button>
   </div>
 
-  <div id="loading">טוען שלבים…</div>
+  <div id="loading">Loading levels…</div>
 
   <div id="screen-levels" hidden>
-    <p class="sub">בחרו שלב לפריקה</p>
+    <p class="sub">Choose a level</p>
     <div id="levels-scroll">
       <div id="levels-grid"></div>
     </div>
@@ -609,27 +645,27 @@
 
   <div id="screen-game" hidden>
     <div id="game-topbar">
-      <button id="back-btn" aria-label="חזרה לשלבים">→</button>
+      <button id="back-btn" aria-label="Back to levels">←</button>
       <div id="level-title"></div>
-      <button id="reset-btn" aria-label="התחל מחדש">⟲</button>
+      <button id="reset-btn" aria-label="Restart level">⟲</button>
     </div>
     <div id="hud">
-      <div class="meter"><div class="label">מהלכים</div><div class="value" id="move-count">0</div></div>
-      <div class="meter"><div class="label">יעד ל-⭐⭐⭐</div><div class="value" id="target-count">0</div></div>
-      <button class="meter" id="hint-btn"><div class="label">רמז</div><div class="value" id="hint-cost">0 🪙</div></button>
+      <div class="meter"><div class="label">Moves</div><div class="value" id="move-count">0</div></div>
+      <div class="meter"><div class="label">⭐⭐⭐ Target</div><div class="value" id="target-count">0</div></div>
+      <button class="meter" id="hint-btn"><div class="label">Hint</div><div class="value" id="hint-cost">0 🪙</div></button>
     </div>
     <div id="star-preview"></div>
     <div id="board-wrap">
       <div id="board"></div>
       <div id="win-overlay">
-        <h2>המכונית יצאה! 🚗💨</h2>
+        <h2>Car's out! 🚗💨</h2>
         <div id="win-stars"></div>
         <p id="win-moves-text"></p>
         <p id="win-coins"></p>
         <div class="row">
-          <button id="again-btn">שוב</button>
-          <button id="levels-link-btn">שלבים</button>
-          <button id="next-btn">הבא ←</button>
+          <button id="again-btn">Retry</button>
+          <button id="levels-link-btn">Levels</button>
+          <button id="next-btn">Next →</button>
         </div>
       </div>
     </div>
@@ -637,16 +673,16 @@
 
   <div id="wheel-modal" class="modal-backdrop" hidden>
     <div class="modal-card">
-      <h2>🎡 גלגל המזל היומי</h2>
+      <h2>🎡 Daily Lucky Spin</h2>
       <div id="wheel-outer">
         <div id="wheel-pointer">▼</div>
         <div id="wheel"></div>
         <div id="wheel-hub">P</div>
       </div>
-      <button id="spin-btn">סובבו!</button>
+      <button id="spin-btn">Spin!</button>
       <div id="wheel-cooldown" hidden></div>
       <div id="wheel-reward" hidden></div>
-      <button id="wheel-close-btn">סגירה</button>
+      <button id="wheel-close-btn">Close</button>
     </div>
   </div>
 
@@ -655,14 +691,14 @@
   <div id="intro-modal" class="modal-backdrop" hidden>
     <div class="modal-card">
       <div class="intro-badge">P</div>
-      <h2>ברוכים הבאים לחניון לילה!</h2>
+      <h2>Welcome to Rush Hour!</h2>
       <div class="intro-steps">
-        <div class="intro-step"><div class="icon">🚗↔️</div><div class="txt">גררו כל רכב <b>רק בקו הישר שלו</b> — אופקי או אנכי, עד שהוא נתקל במכונית אחרת או בקיר.</div></div>
-        <div class="intro-step"><div class="icon">🏁</div><div class="txt">המטרה: לפנות דרך <b>למכונית האדומה</b> שלכם ולהוציא אותה מהחניון דרך היציאה המוארת.</div></div>
-        <div class="intro-step"><div class="icon">⭐🪙</div><div class="txt">פחות מהלכים = <b>יותר כוכבים ומטבעות</b>. אספו מטבעות לרמזים חכמים ולגלגל המזל היומי.</div></div>
-        <div class="intro-step"><div class="icon">📏</div><div class="txt">החניון <b>גדל</b> ככל שמתקדמים בשלבים — תתכוננו לפאזלים גדולים יותר!</div></div>
+        <div class="intro-step"><div class="icon">🚗↔️</div><div class="txt">Drag each car <b>only along its own line</b> — horizontal or vertical — until it hits another car or a wall.</div></div>
+        <div class="intro-step"><div class="icon">🏁</div><div class="txt">Goal: clear a path for <b>your red car</b> and drive it out through the lit exit.</div></div>
+        <div class="intro-step"><div class="icon">⭐🪙</div><div class="txt">Fewer moves = <b>more stars and coins</b>. Spend coins on smart hints and the daily lucky spin.</div></div>
+        <div class="intro-step"><div class="icon">📏</div><div class="txt">The lot <b>grows bigger</b> as you progress — get ready for bigger puzzles!</div></div>
       </div>
-      <button id="intro-start-btn">בואו נשחק! 🚦</button>
+      <button id="intro-start-btn">Let's play! 🚦</button>
     </div>
   </div>
 </div>
@@ -801,7 +837,7 @@
     vehicles = lvl.vehicles.map(v => ({ ...v }));
     moveCount = 0;
     won = false;
-    levelTitleEl.textContent = `שלב ${n} מתוך ${LEVELS.length} · ${GRID}×${GRID}`;
+    levelTitleEl.textContent = `Level ${n} of ${LEVELS.length} · ${GRID}×${GRID}`;
     targetCountEl.textContent = lvl.optimal;
     winOverlay.classList.remove('show');
     updateHud();
@@ -914,25 +950,29 @@
 
   function carHTML() {
     return `
-      <div class="car-shadow"></div>
       <div class="car-body">
+        <div class="car-gloss"></div>
         <div class="car-roof"></div>
         <div class="car-roof-light"></div>
         <div class="car-stripe"></div>
-        <div class="car-mirror l"></div>
-        <div class="car-mirror r"></div>
-        <div class="car-light head l"></div>
-        <div class="car-light head r"></div>
-        <div class="car-light tail l"></div>
-        <div class="car-light tail r"></div>
-      </div>`;
+      </div>
+      <div class="car-mirror l"></div>
+      <div class="car-mirror r"></div>
+      <div class="car-light head l"></div>
+      <div class="car-light head r"></div>
+      <div class="car-light tail l"></div>
+      <div class="car-light tail r"></div>
+      <div class="car-wheel fl"></div>
+      <div class="car-wheel fr"></div>
+      <div class="car-wheel rl"></div>
+      <div class="car-wheel rr"></div>`;
   }
 
   function render() {
     board.querySelectorAll('.vehicle').forEach(el => el.remove());
     vehicles.forEach(v => {
       const el = document.createElement('div');
-      el.className = 'vehicle ' + (v.orientation === 'h' ? 'h' : 'v') + (v.target ? ' target' : '');
+      el.className = 'vehicle ' + (v.orientation === 'h' ? 'h' : 'v') + (v.length >= 3 ? ' truck' : '') + (v.target ? ' target' : '');
       el.dataset.id = v.id;
       const { left, top, width, height } = pxFor(v);
       el.style.left = left + 'px';
@@ -1049,8 +1089,8 @@
 
     winStarsEl.innerHTML = [0,1,2].map(i => starSVG(i < stars)).join('');
     const parText = moveCount <= lvl.optimal
-      ? `פתרתם ב-${moveCount} מהלכים — בדיוק היעד!`
-      : `פתרתם ב-${moveCount} מהלכים (יעד: ${lvl.optimal})`;
+      ? `Solved in ${moveCount} moves — right on target!`
+      : `Solved in ${moveCount} moves (target: ${lvl.optimal})`;
     winMovesText.textContent = parText;
     winCoinsEl.textContent = `+${reward} 🪙`;
     document.getElementById('next-btn').style.visibility = currentLevelIndex < LEVELS.length ? 'visible' : 'hidden';
@@ -1156,9 +1196,9 @@
 
   function useHint() {
     if (won || currentLevelIndex == null) return;
-    if (progress.coins < HINT_COST) { showToast('אין מספיק מטבעות — סובבו בגלגל היומי!'); return; }
+    if (progress.coins < HINT_COST) { showToast('Not enough coins — spin the daily wheel!'); return; }
     const vehicleId = solveHintMove();
-    if (!vehicleId) { showToast('אין רמז זמין כרגע'); return; }
+    if (!vehicleId) { showToast('No hint available right now'); return; }
     progress.coins -= HINT_COST;
     saveProgress();
     updateCoinsUI();
@@ -1217,7 +1257,7 @@
       const h = Math.floor(remain / 3600000);
       const m = Math.floor((remain % 3600000) / 60000);
       const s = Math.floor((remain % 60000) / 1000);
-      wheelCooldownEl.textContent = `הסיבוב הבא בעוד ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+      wheelCooldownEl.textContent = `Next spin in ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
     }
     tick();
     cooldownTimer = setInterval(tick, 1000);
@@ -1308,7 +1348,7 @@
         vehicles = hot.vehicles;
         moveCount = hot.moveCount || 0;
         won = !!hot.won;
-        levelTitleEl.textContent = `שלב ${currentLevelIndex} מתוך ${LEVELS.length} · ${GRID}×${GRID}`;
+        levelTitleEl.textContent = `Level ${currentLevelIndex} of ${LEVELS.length} · ${GRID}×${GRID}`;
         targetCountEl.textContent = lvl.optimal;
         updateHud();
         showScreen(hot.screen === 'game' ? 'game' : 'levels');
@@ -1319,7 +1359,7 @@
         showScreen('levels');
       }
     }).catch(() => {
-      loadingEl.textContent = 'לא ניתן לטעון את השלבים כרגע.';
+      loadingEl.textContent = 'Could not load the levels right now.';
     });
   }
 
