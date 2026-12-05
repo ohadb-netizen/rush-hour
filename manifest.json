@@ -1,0 +1,13 @@
+{
+  "name": "Rush Hour",
+  "short_name": "Rush Hour",
+  "description": "A parking puzzle game: slide cars and trucks to clear a path for your red car.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#2b2d33",
+  "theme_color": "#f4c430",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
