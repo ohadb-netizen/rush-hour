@@ -130,6 +130,37 @@
   @keyframes dot-pulse { 0%,100% { transform: scale(0.85); opacity: 0.85 } 50% { transform: scale(1.15); opacity: 1 } }
 
   /* ---------- level select screen ---------- */
+  /* ---------- difficulty select screen ---------- */
+  #screen-difficulty { display: flex; flex-direction: column; align-items: center; height: 100%; min-height: 0; padding-top: 6px; }
+  #difficulty-grid { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 320px; }
+  .diff-card {
+    border: none;
+    border-radius: 16px;
+    padding: 18px 20px;
+    color: #0c0d0f;
+    text-align: left;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.25), inset 0 0 0 1px rgba(255,255,255,0.15);
+  }
+  .diff-card .diff-name { font-family: 'Heebo', sans-serif; font-weight: 800; font-size: 19px; }
+  .diff-card .diff-sub { font-size: 12.5px; opacity: 0.75; margin-top: 2px; }
+  .diff-card.diff-easy { background: linear-gradient(135deg, #8fd13f, #5fb82c); }
+  .diff-card.diff-medium { background: linear-gradient(135deg, #f5b942, #e08a1f); }
+  .diff-card.diff-hard { background: linear-gradient(135deg, #ff8a6e, var(--accent)); color: #2a0b06; }
+
+  /* ---------- level select screen ---------- */
+  #levels-topbar { display: flex; align-items: center; gap: 8px; justify-content: center; position: relative; margin-bottom: 2px; }
+  #change-diff-btn {
+    position: absolute;
+    left: 2px;
+    background: var(--card);
+    color: var(--text);
+    border: none;
+    border-radius: 14px;
+    padding: 5px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
   #screen-levels { display: flex; flex-direction: column; height: 100%; min-height: 0; }
   #levels-scroll {
     flex: 1;
@@ -301,103 +332,104 @@
   }
   .vehicle.h .car { transform: translate(-50%, -50%) rotate(90deg); }
 
-  /* sedan silhouette: mostly a square-cornered body (cabin + trunk) with a short tapered hood up front */
+  /* body: a real rounded-rectangle car shell (not tapered — tapering is what read as a boat) */
   .car-body {
     position: absolute;
-    left: 10%; right: 10%; top: 1%; bottom: 1%;
+    left: 8%; right: 8%; top: 1%; bottom: 1%;
     background: var(--car-color);
-    clip-path: polygon(
-      38% 0%, 62% 0%,
-      78% 9%, 90% 18%,
-      94% 22%,
-      94% 94%,
-      88% 100%, 12% 100%,
-      6% 94%,
-      6% 22%,
-      10% 18%, 22% 9%
-    );
+    border-radius: 26% 26% 20% 20% / 10% 10% 8% 8%;
+    overflow: hidden;
     filter: drop-shadow(0 3px 4px rgba(0,0,0,0.45));
   }
-  /* van/pickup silhouette: a blunter, shorter hood in front of a full boxy cargo body */
-  .vehicle.truck .car-body {
-    clip-path: polygon(
-      34% 0%, 66% 0%,
-      82% 7%, 92% 14%,
-      95% 16%,
-      95% 96%,
-      88% 100%, 12% 100%,
-      5% 96%,
-      5% 16%,
-      8% 14%, 18% 7%
-    );
-  }
+  .vehicle.truck .car-body { border-radius: 16% 16% 12% 12% / 7% 7% 6% 6%; }
   .vehicle.target .car-body {
-    background: linear-gradient(180deg, color-mix(in srgb, var(--car-color) 75%, white), var(--car-color) 55%);
     filter: drop-shadow(0 3px 4px rgba(0,0,0,0.45)) drop-shadow(0 0 7px rgba(255,90,78,0.6));
   }
-  .car-gloss {
+  .car-bumper {
     position: absolute;
-    left: 0; right: 0; top: 0; height: 40%;
-    background: linear-gradient(180deg, rgba(255,255,255,0.22), transparent);
+    left: 0; right: 0;
+    height: 6%;
+    background: rgba(0,0,0,0.22);
   }
+  .car-bumper.front { top: 0; }
+  .car-bumper.rear { bottom: 0; }
+  .car-glass {
+    position: absolute;
+    left: 10%; right: 10%;
+    height: 15%;
+    background: rgba(15,20,28,0.55);
+    border-radius: 40% 40% 10% 10% / 70% 70% 20% 20%;
+  }
+  .car-glass.front { top: 10%; }
+  .car-glass.rear { bottom: 10%; border-radius: 10% 10% 40% 40% / 20% 20% 70% 70%; }
+  .vehicle.truck .car-glass.front { top: 7%; height: 12%; }
+  .vehicle.truck .car-glass.rear { display: none; }
   .car-roof {
     position: absolute;
-    left: 16%; right: 16%; top: 26%; bottom: 14%;
-    background: rgba(18,20,24,0.4);
-    border-radius: 18% 18% 10% 10% / 14% 14% 8% 8%;
+    left: 14%; right: 14%; top: 27%; bottom: 27%;
+    background: rgba(255,255,255,0.14);
+    border-radius: 18%;
   }
-  .vehicle.truck .car-roof { top: 18%; bottom: 6%; border-radius: 10% 10% 6% 6%; }
-  .car-stripe {
+  .vehicle.truck .car-roof { top: 21%; bottom: 55%; background: rgba(255,255,255,0.1); }
+  .car-cargo-line {
+    display: none;
     position: absolute;
-    left: 47%; width: 6%; top: 30%; bottom: 10%;
-    background: rgba(255,255,255,0.16);
-    border-radius: 3px;
+    left: 10%; right: 10%; top: 24%;
+    height: 2%;
+    background: rgba(0,0,0,0.25);
   }
-  .vehicle.target .car-stripe { display: none; }
+  .vehicle.truck .car-cargo-line { display: block; }
+  .car-gloss {
+    position: absolute;
+    left: 0; right: 0; top: 0; height: 38%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.22), transparent);
+  }
   .car-roof-light {
     display: none;
     position: absolute;
-    left: 40%; right: 40%; top: 20%; height: 6%;
+    left: 40%; right: 40%; top: 32%; height: 7%;
     background: #ffe27a;
     border-radius: 2px;
     box-shadow: 0 0 6px rgba(255,226,122,0.8);
+    z-index: 2;
   }
   .vehicle.target .car-roof-light { display: block; }
 
-  /* wheels + mirrors + lights sit outside the body's clip-path, so they can poke past its silhouette */
+  /* wheels + mirrors + lights sit outside the body, so they can poke past its edges like real tires/mirrors */
   .car-wheel {
     position: absolute;
-    width: 10%; height: 9%;
+    width: 10%; height: 10%;
     background: #15171a;
     border-radius: 2px;
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1);
   }
-  .car-wheel.fl { left: -2%; top: 24%; }
-  .car-wheel.fr { right: -2%; top: 24%; }
-  .car-wheel.rl { left: -2%; top: 78%; }
-  .car-wheel.rr { right: -2%; top: 78%; }
+  .car-wheel.fl { left: -3%; top: 14%; }
+  .car-wheel.fr { right: -3%; top: 14%; }
+  .car-wheel.rl { left: -3%; top: 76%; }
+  .car-wheel.rr { right: -3%; top: 76%; }
   .vehicle.truck .car-wheel.fl, .vehicle.truck .car-wheel.fr { top: 18%; }
-  .vehicle.truck .car-wheel.rl, .vehicle.truck .car-wheel.rr { top: 82%; }
+  .vehicle.truck .car-wheel.rl, .vehicle.truck .car-wheel.rr { top: 80%; }
   .car-mirror {
     position: absolute;
     width: 6%; height: 3.5%;
-    top: 18%;
-    background: rgba(18,20,24,0.65);
+    top: 21%;
+    background: rgba(18,20,24,0.75);
     border-radius: 2px;
   }
-  .car-mirror.l { left: 3%; }
-  .car-mirror.r { right: 3%; }
+  .car-mirror.l { left: 1%; }
+  .car-mirror.r { right: 1%; }
   .car-light {
     position: absolute;
-    width: 14%; height: 3.5%;
+    width: 15%; height: 3.5%;
     border-radius: 2px;
+    z-index: 2;
   }
-  .car-light.head { top: 2%; background: #fff3c2; box-shadow: 0 0 4px rgba(255,243,194,0.6); }
-  .car-light.head.l { left: 18%; }
-  .car-light.head.r { right: 18%; }
-  .car-light.tail { bottom: 2%; background: var(--accent); }
-  .car-light.tail.l { left: 15%; }
-  .car-light.tail.r { right: 15%; }
+  .car-light.head { top: 3%; background: #fff3c2; box-shadow: 0 0 4px rgba(255,243,194,0.65); }
+  .car-light.head.l { left: 10%; }
+  .car-light.head.r { right: 10%; }
+  .car-light.tail { bottom: 3%; background: var(--accent); }
+  .car-light.tail.l { left: 10%; }
+  .car-light.tail.r { right: 10%; }
 
   #win-overlay {
     position: absolute;
@@ -490,19 +522,24 @@
   }
   #wheel .seg-label {
     position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 50%;
-    height: 0;
+    transform: translate(-50%, -50%);
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: flex-end;
-    transform-origin: 0 0;
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 15px;
+    gap: 0;
+    background: rgba(255,255,255,0.94);
     color: #1b1300;
+    border-radius: 10px;
+    padding: 3px 6px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.35);
+    line-height: 1.05;
+    z-index: 2;
+  }
+  #wheel .seg-label span { font-size: 12px; }
+  #wheel .seg-label b {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 14px;
     font-weight: 700;
-    padding-right: 14px;
   }
   #wheel-hub {
     position: absolute;
@@ -601,6 +638,20 @@
     margin-top: 2px;
   }
 
+  .confetti-piece {
+    position: fixed;
+    top: -14px;
+    width: 8px; height: 14px;
+    opacity: 0.95;
+    pointer-events: none;
+    z-index: 300;
+    animation-name: confetti-fall;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+  }
+  @keyframes confetti-fall {
+    to { transform: translateY(112vh) rotate(540deg); opacity: 0; }
+  }
   #toast {
     position: fixed;
     left: 50%;
@@ -636,8 +687,16 @@
 
   <div id="loading">Loading levels…</div>
 
+  <div id="screen-difficulty" hidden>
+    <p class="sub">Choose your difficulty</p>
+    <div id="difficulty-grid"></div>
+  </div>
+
   <div id="screen-levels" hidden>
-    <p class="sub">Choose a level</p>
+    <div id="levels-topbar">
+      <button id="change-diff-btn">← Difficulty</button>
+      <p class="sub" id="levels-title">Choose a level</p>
+    </div>
     <div id="levels-scroll">
       <div id="levels-grid"></div>
     </div>
@@ -715,9 +774,12 @@
   let EXIT_ROW = 2;
 
   const loadingEl = document.getElementById('loading');
+  const screenDifficulty = document.getElementById('screen-difficulty');
   const screenLevels = document.getElementById('screen-levels');
   const screenGame = document.getElementById('screen-game');
+  const difficultyGrid = document.getElementById('difficulty-grid');
   const levelsGrid = document.getElementById('levels-grid');
+  const levelsTitleEl = document.getElementById('levels-title');
   const levelTitleEl = document.getElementById('level-title');
   const moveCountEl = document.getElementById('move-count');
   const targetCountEl = document.getElementById('target-count');
@@ -745,10 +807,26 @@
   const introStartBtn = document.getElementById('intro-start-btn');
   const INTRO_SEEN_KEY = 'parking-night-intro-seen-v1';
 
-  let LEVELS = [];
-  let progress = { stars: {}, unlocked: 1, coins: 60, lastSpinAt: 0 };
-  let currentScreen = 'levels';
+  const DIFFICULTIES = ['easy', 'medium', 'hard'];
+  const DIFF_LABEL = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
+  let LEVELS_BY_DIFF = { easy: [], medium: [], hard: [] };
+  let progress = {
+    stars: { easy: {}, medium: {}, hard: {} },
+    unlocked: { easy: 1, medium: 1, hard: 1 },
+    coins: 60, lastSpinAt: 0,
+  };
+  let currentScreen = 'difficulty';
+  let currentDifficulty = 'medium';
   let currentLevelIndex = null; // 1-based
+
+  function currentLevels() { return LEVELS_BY_DIFF[currentDifficulty] || []; }
+  function getStars(n) { return (progress.stars[currentDifficulty] || {})[n] || 0; }
+  function setStars(n, v) {
+    if (!progress.stars[currentDifficulty]) progress.stars[currentDifficulty] = {};
+    progress.stars[currentDifficulty][n] = v;
+  }
+  function getUnlocked() { return progress.unlocked[currentDifficulty] || 1; }
+  function setUnlocked(v) { progress.unlocked[currentDifficulty] = v; }
   let vehicles = [];
   let moveCount = 0;
   let won = false;
@@ -770,9 +848,16 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === 'object') {
+          const stars = { easy: {}, medium: {}, hard: {} };
+          const unlocked = { easy: 1, medium: 1, hard: 1 };
+          if (parsed.stars && typeof parsed.stars === 'object') {
+            DIFFICULTIES.forEach(d => { stars[d] = parsed.stars[d] || {}; });
+          }
+          if (parsed.unlocked && typeof parsed.unlocked === 'object') {
+            DIFFICULTIES.forEach(d => { unlocked[d] = parsed.unlocked[d] || 1; });
+          }
           progress = {
-            stars: parsed.stars || {},
-            unlocked: parsed.unlocked || 1,
+            stars, unlocked,
             coins: typeof parsed.coins === 'number' ? parsed.coins : 60,
             lastSpinAt: parsed.lastSpinAt || 0,
           };
@@ -798,6 +883,54 @@
     toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
   }
 
+  // ---------- tiny delight: sound + confetti (no external assets) ----------
+  let audioCtx = null;
+  function getAudioCtx() {
+    if (!audioCtx) {
+      try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { /* unsupported */ }
+    }
+    return audioCtx;
+  }
+  function playTone(freq, start, dur, type, gainPeak) {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.value = freq;
+    const t0 = ctx.currentTime + start;
+    gain.gain.setValueAtTime(0, t0);
+    gain.gain.linearRampToValueAtTime(gainPeak || 0.16, t0 + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(t0); osc.stop(t0 + dur + 0.05);
+  }
+  function playWinSound() {
+    playTone(523.25, 0, 0.18, 'sine');
+    playTone(659.25, 0.12, 0.18, 'sine');
+    playTone(783.99, 0.24, 0.32, 'sine');
+  }
+  function playSpinWinSound() {
+    playTone(880, 0, 0.12, 'triangle', 0.14);
+    playTone(1175, 0.1, 0.22, 'triangle', 0.14);
+  }
+  function playHintSound() {
+    playTone(1046.5, 0, 0.14, 'sine', 0.1);
+  }
+  const CONFETTI_COLORS = ['#ff5a4e', '#37c86f', '#f4c430', '#4f8df5', '#c97bf0', '#45c7c2'];
+  function launchConfetti() {
+    for (let i = 0; i < 26; i++) {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.background = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
+      el.style.animationDuration = (1.5 + Math.random() * 1.1) + 's';
+      el.style.transform = `rotate(${Math.random() * 360}deg)`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+  }
+
   function starsForMoves(moves, optimal) {
     if (moves <= optimal) return 3;
     if (moves <= optimal + 2) return 2;
@@ -806,16 +939,41 @@
 
   function showScreen(name) {
     currentScreen = name;
+    screenDifficulty.hidden = name !== 'difficulty';
     screenLevels.hidden = name !== 'levels';
     screenGame.hidden = name !== 'game';
   }
 
+  function trackStarsSummary(d) {
+    const lvls = LEVELS_BY_DIFF[d] || [];
+    const total = lvls.length * 3;
+    const earned = lvls.reduce((sum, lvl) => sum + ((progress.stars[d] || {})[lvl.level] || 0), 0);
+    return { earned, total };
+  }
+
+  function renderDifficultyScreen() {
+    difficultyGrid.innerHTML = '';
+    DIFFICULTIES.forEach((d) => {
+      const { earned, total } = trackStarsSummary(d);
+      const btn = document.createElement('button');
+      btn.className = 'diff-card diff-' + d;
+      btn.innerHTML = `<div class="diff-name">${DIFF_LABEL[d]}</div><div class="diff-sub">${earned}/${total} ⭐</div>`;
+      btn.addEventListener('click', () => {
+        currentDifficulty = d;
+        renderLevelsGrid();
+        showScreen('levels');
+      });
+      difficultyGrid.appendChild(btn);
+    });
+  }
+
   function renderLevelsGrid() {
     levelsGrid.innerHTML = '';
-    LEVELS.forEach((lvl) => {
+    levelsTitleEl.textContent = `${DIFF_LABEL[currentDifficulty]} levels`;
+    currentLevels().forEach((lvl) => {
       const n = lvl.level;
-      const locked = n > progress.unlocked;
-      const stars = progress.stars[n] || 0;
+      const locked = n > getUnlocked();
+      const stars = getStars(n);
       const btn = document.createElement('button');
       btn.className = 'level-card' + (locked ? ' locked' : '') + (n === currentLevelIndex ? ' current' : '');
       if (locked) {
@@ -831,13 +989,13 @@
 
   function startLevel(n) {
     currentLevelIndex = n;
-    const lvl = LEVELS.find(l => l.level === n);
+    const lvl = currentLevels().find(l => l.level === n);
     GRID = lvl.grid;
     EXIT_ROW = lvl.exitRow;
     vehicles = lvl.vehicles.map(v => ({ ...v }));
     moveCount = 0;
     won = false;
-    levelTitleEl.textContent = `Level ${n} of ${LEVELS.length} · ${GRID}×${GRID}`;
+    levelTitleEl.textContent = `${DIFF_LABEL[currentDifficulty]} ${n}/${currentLevels().length} · ${GRID}×${GRID}`;
     targetCountEl.textContent = lvl.optimal;
     winOverlay.classList.remove('show');
     updateHud();
@@ -849,7 +1007,7 @@
 
   function updateHud() {
     moveCountEl.textContent = moveCount;
-    const lvl = LEVELS.find(l => l.level === currentLevelIndex);
+    const lvl = currentLevels().find(l => l.level === currentLevelIndex);
     const over = moveCount > lvl.optimal;
     movesMeter.classList.toggle('over', over);
     if (moveCount === 0) {
@@ -905,7 +1063,7 @@
   }
 
   function cloneLevel(n) {
-    const lvl = LEVELS.find(l => l.level === n);
+    const lvl = currentLevels().find(l => l.level === n);
     return lvl.vehicles.map(v => ({ ...v }));
   }
 
@@ -951,10 +1109,14 @@
   function carHTML() {
     return `
       <div class="car-body">
-        <div class="car-gloss"></div>
+        <div class="car-bumper front"></div>
+        <div class="car-glass front"></div>
         <div class="car-roof"></div>
+        <div class="car-cargo-line"></div>
+        <div class="car-glass rear"></div>
+        <div class="car-bumper rear"></div>
         <div class="car-roof-light"></div>
-        <div class="car-stripe"></div>
+        <div class="car-gloss"></div>
       </div>
       <div class="car-mirror l"></div>
       <div class="car-mirror r"></div>
@@ -1077,11 +1239,11 @@
   }
 
   function finishLevel() {
-    const lvl = LEVELS.find(l => l.level === currentLevelIndex);
+    const lvl = currentLevels().find(l => l.level === currentLevelIndex);
     const stars = starsForMoves(moveCount, lvl.optimal);
-    const prevStars = progress.stars[currentLevelIndex] || 0;
-    if (stars > prevStars) progress.stars[currentLevelIndex] = stars;
-    if (currentLevelIndex + 1 > progress.unlocked) progress.unlocked = Math.min(LEVELS.length, currentLevelIndex + 1);
+    const prevStars = getStars(currentLevelIndex);
+    if (stars > prevStars) setStars(currentLevelIndex, stars);
+    if (currentLevelIndex + 1 > getUnlocked()) setUnlocked(Math.min(currentLevels().length, currentLevelIndex + 1));
     const reward = levelReward(lvl, stars);
     progress.coins += reward;
     saveProgress();
@@ -1093,8 +1255,10 @@
       : `Solved in ${moveCount} moves (target: ${lvl.optimal})`;
     winMovesText.textContent = parText;
     winCoinsEl.textContent = `+${reward} 🪙`;
-    document.getElementById('next-btn').style.visibility = currentLevelIndex < LEVELS.length ? 'visible' : 'hidden';
+    document.getElementById('next-btn').style.visibility = currentLevelIndex < currentLevels().length ? 'visible' : 'hidden';
     winOverlay.classList.add('show');
+    launchConfetti();
+    playWinSound();
   }
 
   function resetCurrentLevel() {
@@ -1207,6 +1371,7 @@
       el.classList.remove('hint-glow');
       void el.offsetWidth;
       el.classList.add('hint-glow');
+      playHintSound();
     }
   }
 
@@ -1217,12 +1382,17 @@
     const segAngle = 360 / n;
     const stops = WHEEL_COLORS.map((c, i) => `${c} ${i*segAngle}deg ${(i+1)*segAngle}deg`).join(',');
     wheelEl.style.background = `conic-gradient(${stops})`;
+    const radiusPercent = 34; // distance of each prize chip from the wheel's center
     WHEEL_REWARDS.forEach((reward, i) => {
+      const midAngleDeg = i*segAngle + segAngle/2;
+      const rad = midAngleDeg * Math.PI / 180;
+      const dx = radiusPercent * Math.sin(rad);
+      const dy = -radiusPercent * Math.cos(rad);
       const label = document.createElement('div');
       label.className = 'seg-label';
-      const midAngle = i*segAngle + segAngle/2;
-      label.style.transform = `rotate(${midAngle}deg)`;
-      label.innerHTML = `<span style="display:inline-block;transform:rotate(${-midAngle}deg)">${reward}</span>`;
+      label.style.left = (50 + dx) + '%';
+      label.style.top = (50 + dy) + '%';
+      label.innerHTML = `<span>🪙</span><b>${reward}</b>`;
       wheelEl.appendChild(label);
     });
   }
@@ -1295,6 +1465,7 @@
       updateCoinsUI();
       wheelRewardEl.hidden = false;
       wheelRewardEl.innerHTML = `<div class="big">🎉</div><div class="amount">+${reward} 🪙</div>`;
+      playSpinWinSound();
       updateSpinAvailability();
     }, 3900);
   }
@@ -1310,7 +1481,11 @@
     showScreen('levels');
   });
   document.getElementById('next-btn').addEventListener('click', () => {
-    if (currentLevelIndex < LEVELS.length) startLevel(currentLevelIndex + 1);
+    if (currentLevelIndex < currentLevels().length) startLevel(currentLevelIndex + 1);
+  });
+  document.getElementById('change-diff-btn').addEventListener('click', () => {
+    renderDifficultyScreen();
+    showScreen('difficulty');
   });
   hintBtn.addEventListener('click', useHint);
   wheelBtn.addEventListener('click', openWheelModal);
@@ -1338,25 +1513,26 @@
     try { seenIntro = !!localStorage.getItem(INTRO_SEEN_KEY); } catch (e) { /* ignore */ }
     if (!seenIntro && !hot) openIntro();
     fetch('levels.json').then(r => r.json()).then(data => {
-      LEVELS = data;
+      LEVELS_BY_DIFF = data;
       loadingEl.hidden = true;
-      if (hot && hot.levelIndex && LEVELS.some(l => l.level === hot.levelIndex)) {
+      if (hot && hot.difficulty && hot.levelIndex && (LEVELS_BY_DIFF[hot.difficulty] || []).some(l => l.level === hot.levelIndex)) {
+        currentDifficulty = hot.difficulty;
         currentLevelIndex = hot.levelIndex;
-        const lvl = LEVELS.find(l => l.level === currentLevelIndex);
+        const lvl = currentLevels().find(l => l.level === currentLevelIndex);
         GRID = lvl.grid;
         EXIT_ROW = lvl.exitRow;
         vehicles = hot.vehicles;
         moveCount = hot.moveCount || 0;
         won = !!hot.won;
-        levelTitleEl.textContent = `Level ${currentLevelIndex} of ${LEVELS.length} · ${GRID}×${GRID}`;
+        levelTitleEl.textContent = `${DIFF_LABEL[currentDifficulty]} ${currentLevelIndex}/${currentLevels().length} · ${GRID}×${GRID}`;
         targetCountEl.textContent = lvl.optimal;
         updateHud();
         showScreen(hot.screen === 'game' ? 'game' : 'levels');
         if (hot.screen === 'game') { buildBoardChrome(); render(); if (won) winOverlay.classList.add('show'); }
         else renderLevelsGrid();
       } else {
-        renderLevelsGrid();
-        showScreen('levels');
+        renderDifficultyScreen();
+        showScreen('difficulty');
       }
     }).catch(() => {
       loadingEl.textContent = 'Could not load the levels right now.';
@@ -1364,7 +1540,7 @@
   }
 
   function snapshotState() {
-    return { screen: currentScreen, levelIndex: currentLevelIndex, vehicles, moveCount, won };
+    return { screen: currentScreen, difficulty: currentDifficulty, levelIndex: currentLevelIndex, vehicles, moveCount, won };
   }
 
   if (window.claude && window.claude.hot) {
